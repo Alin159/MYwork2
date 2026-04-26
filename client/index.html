@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlashLearn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- ═══════════════════════════════════════════
+         GRADIENT BACKGROUND ORBS
+    ═══════════════════════════════════════════ -->
+    <div class="bg-canvas" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         TOP NAV
+    ═══════════════════════════════════════════ -->
+    <header class="topnav glass">
+      <div class="nav-brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span>FlashLearn</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" id="tab-deck" role="tab" aria-selected="true" data-view="deck">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+          Deck
+        </button>
+        <button class="nav-tab" id="tab-progress" role="tab" aria-selected="false" data-view="progress">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Progress
+        </button>
+        <button class="nav-tab" id="tab-mistakes" role="tab" aria-selected="false" data-view="mistakes">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M12 4v8m0 0-3-3m3 3 3-3"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+          Mistakes
+        </button>
+        <button class="nav-tab" id="tab-settings" role="tab" aria-selected="false" data-view="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a9.77 9.77 0 0 0-1.42-1.42M4.93 4.93a9.77 9.77 0 0 0-1.42 1.42M4.93 19.07a9.77 9.77 0 0 0 1.42 1.42M19.07 19.07a9.77 9.77 0 0 0 1.42-1.42M21 12h1M2 12H1M12 21v1M12 2V1"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <button class="btn-add-new" id="btn-add-card" aria-label="Add new card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Card
+      </button>
+    </header>
+
+    <!-- ═══════════════════════════════════════════
+         MAIN STAGE
+    ═══════════════════════════════════════════ -->
+    <main class="stage">
+
+      <!-- ─── DECK VIEW ──────────────────────── -->
+      <section id="view-deck" class="view active">
+
+        <!-- Study card area -->
+        <div class="study-area" id="study-area">
+
+          <!-- Card counter / session info -->
+          <div class="session-bar">
+            <div class="session-meta" id="session-meta">
+              <span id="session-label">Loading cards…</span>
+            </div>
+            <div class="deck-filter">
+              <select id="deck-mode-select" class="glass-select" aria-label="Study mode">
+                <option value="all">All Cards</option>
+                <option value="due" selected>Due Today</option>
+                <option value="mistakes">Mistake Deck</option>
+              </select>
+              <select id="category-filter" class="glass-select" aria-label="Filter category">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- THE MAIN FLASHCARD -->
+          <div class="card-stage">
+            <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard — click to flip">
+              <div class="flashcard-inner" id="flashcard-inner">
+                <!-- FRONT -->
+                <div class="flashcard-face flashcard-front">
+                  <div class="face-label">Question</div>
+                  <p class="face-text" id="front-text">Loading…</p>
+                  <div class="cat-pill" id="front-cat"></div>
+                  <div class="flip-hint">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"/><path d="M3.51 15a9 9 0 0 0 14.85 3.36L23 14"/></svg>
+                    tap to reveal
+                  </div>
+                </div>
+                <!-- BACK -->
+                <div class="flashcard-face flashcard-back">
+                  <div class="face-label">Answer</div>
+                  <p class="face-text" id="back-text"></p>
+                  <div class="cat-pill" id="back-cat"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress band below card -->
+            <div class="card-progress-bar">
+              <div class="card-progress-fill" id="card-progress-fill"></div>
+            </div>
+            <div class="card-progress-label" id="card-progress-label"></div>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="action-row" id="action-row">
+            <!-- Pre-reveal -->
+            <div class="actions-pre" id="actions-pre">
+              <button class="action-btn btn-reveal" id="btn-reveal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                Reveal Answer
+              </button>
+            </div>
+
+            <!-- Post-reveal rating -->
+            <div class="actions-post hidden" id="actions-post">
+              <button class="action-btn btn-hard" id="btn-hard" data-rating="hard">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Hard
+              </button>
+              <button class="action-btn btn-medium" id="btn-medium" data-rating="medium">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Medium
+              </button>
+              <button class="action-btn btn-easy" id="btn-easy" data-rating="easy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Easy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- All cards grid (below study area) -->
+        <div class="deck-section">
+          <div class="deck-header">
+            <h2 class="section-title">All Cards</h2>
+            <span class="deck-count" id="deck-count"></span>
+          </div>
+          <div class="cards-grid" id="cards-grid"></div>
+          <div class="empty-state hidden" id="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+            <p>No cards yet. Create your first flashcard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── PROGRESS VIEW ─────────────────── -->
+      <section id="view-progress" class="view">
+        <div class="progress-page">
+          <h1 class="page-title">Learning Progress</h1>
+
+          <!-- Stats row -->
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-total">—</span>
+                <span class="stat-lbl">Total Cards</span>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-rose">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-due">—</span>
+                <span class="stat-lbl">Due Today</span>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-accuracy">—</span>
+                <span class="stat-lbl">Accuracy</span>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 8v4l3 3"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-reviews">—</span>
+                <span class="stat-lbl">Total Reviews</span>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-purple">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 0 1 0 20"/><path d="M8 12h4l2-4"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-streak">—</span>
+                <span class="stat-lbl">Day Streak</span>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon stat-icon-red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-val" id="stat-mistakes">—</span>
+                <span class="stat-lbl">Mistake Cards</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category breakdown -->
+          <div class="glass category-breakdown" id="category-breakdown">
+            <h3 class="breakdown-title">Category Breakdown</h3>
+            <div id="category-bars"></div>
+          </div>
+
+          <!-- Today's session summary -->
+          <div class="glass session-summary" id="session-summary">
+            <h3 class="breakdown-title">Today's Session</h3>
+            <div class="session-stats" id="session-stats-display"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── MISTAKES VIEW ─────────────────── -->
+      <section id="view-mistakes" class="view">
+        <div class="progress-page">
+          <h1 class="page-title">Mistake Collection</h1>
+          <p class="page-sub">Cards you found difficult. Keep reviewing until they feel easy.</p>
+          <div class="cards-grid" id="mistakes-grid"></div>
+          <div class="empty-state hidden" id="mistakes-empty">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <p>No mistakes yet — great work!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── SETTINGS VIEW ─────────────────── -->
+      <section id="view-settings" class="view">
+        <div class="progress-page">
+          <h1 class="page-title">Settings</h1>
+          <div class="glass settings-card">
+            <h3 class="breakdown-title">Deck Management</h3>
+            <button class="setting-row-btn glass-btn" id="btn-reset-sr">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset all spaced repetition data
+            </button>
+            <button class="setting-row-btn glass-btn" id="btn-clear-mistakes">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              Clear mistake collection
+            </button>
+          </div>
+          <div class="glass settings-card">
+            <h3 class="breakdown-title">About</h3>
+            <p class="about-text">FlashLearn uses the <strong>SM-2</strong> spaced repetition algorithm — the same method used by Anki. Cards rated <em>Easy</em> appear less often; <em>Hard</em> cards repeat the next day.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════
+         CREATE / EDIT MODAL
+    ═══════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal glass">
+        <div class="modal-header">
+          <h2 id="modal-title">New Flashcard</h2>
+          <button class="modal-close-btn" id="modal-close" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="flashcard-form" novalidate>
+          <div class="form-group">
+            <label for="input-question">Question <span class="req">*</span></label>
+            <textarea id="input-question" rows="3" placeholder="e.g. What is the difference between let and const?" required></textarea>
+            <span class="field-error" id="err-question"></span>
+          </div>
+          <div class="form-group">
+            <label for="input-answer">Answer <span class="req">*</span></label>
+            <textarea id="input-answer" rows="3" placeholder="e.g. Both are block-scoped; const cannot be reassigned." required></textarea>
+            <span class="field-error" id="err-answer"></span>
+          </div>
+          <div class="form-group">
+            <label for="input-category">Category</label>
+            <input type="text" id="input-category" placeholder="e.g. JavaScript, Math, Biology…" list="category-datalist" autocomplete="off" />
+            <datalist id="category-datalist"></datalist>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="glass-btn" id="btn-cancel">Cancel</button>
+            <button type="submit" class="glass-btn btn-primary-glass" id="btn-save">Save Card</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SESSION COMPLETE OVERLAY
+    ═══════════════════════════════════════════ -->
+    <div class="modal-overlay hidden" id="complete-overlay">
+      <div class="modal glass complete-modal">
+        <div class="complete-graphic">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg>
+        </div>
+        <h2>Session Complete</h2>
+        <p id="complete-msg">You've reviewed all cards in this deck.</p>
+        <div class="complete-actions">
+          <button class="glass-btn" id="btn-complete-restart">Review Again</button>
+          <button class="glass-btn btn-primary-glass" id="btn-complete-progress">See Progress</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         TOAST
+    ═══════════════════════════════════════════ -->
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
