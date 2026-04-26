@@ -2,6 +2,11 @@ const mongoose = require('mongoose');
 
 const flashcardSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'User ID is required']
+    },
     question: {
       type: String,
       required: [true, 'Question is required'],

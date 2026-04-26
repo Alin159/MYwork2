@@ -14,6 +14,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../client')));
 
 // API routes
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/flashcards', require('./routes/flashcardRoutes'));
 
 // Catch-all: return index.html for SPA navigation

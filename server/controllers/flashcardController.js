@@ -28,11 +28,19 @@ function sm2(card, rating) {
 // GET all flashcards (optionally filtered by category or mode)
 const getFlashcards = async (req, res) => {
   try {
-    const { category, mode } = req.query;
-    let filter = {};
+    const { category, mode, search } = req.query;
+    const filter = { userId: req.user.id };
+
     if (category) filter.category = category;
     if (mode === 'due') filter.nextReview = { $lte: new Date() };
     if (mode === 'mistakes') filter.isMistake = true;
+    if (search) {
+      filter.$or = [
+        { question: { $regex: search, $options: 'i' } },
+        { answer: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } },
+      ];
+    }
 
     const flashcards = await Flashcard.find(filter).sort({ createdAt: -1 });
     res.json(flashcards);
@@ -44,7 +52,7 @@ const getFlashcards = async (req, res) => {
 // GET single flashcard by ID
 const getFlashcard = async (req, res) => {
   try {
-    const flashcard = await Flashcard.findById(req.params.id);
+    const flashcard = await Flashcard.findOne({ _id: req.params.id, userId: req.user.id });
     if (!flashcard) return res.status(404).json({ message: 'Flashcard not found' });
     res.json(flashcard);
   } catch (err) {
@@ -63,6 +71,7 @@ const createFlashcard = async (req, res) => {
       return res.status(400).json({ message: 'Answer is required' });
 
     const flashcard = await Flashcard.create({
+      userId: req.user.id,
       question: question.trim(),
       answer: answer.trim(),
       category: category ? category.trim() : 'General',
@@ -89,8 +98,8 @@ const updateFlashcard = async (req, res) => {
     if (answer) updates.answer = answer.trim();
     if (category !== undefined) updates.category = category.trim() || 'General';
 
-    const flashcard = await Flashcard.findByIdAndUpdate(
-      req.params.id,
+    const flashcard = await Flashcard.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user.id },
       updates,
       { new: true, runValidators: true }
     );
@@ -105,7 +114,7 @@ const updateFlashcard = async (req, res) => {
 // DELETE a flashcard
 const deleteFlashcard = async (req, res) => {
   try {
-    const flashcard = await Flashcard.findByIdAndDelete(req.params.id);
+    const flashcard = await Flashcard.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
     if (!flashcard) return res.status(404).json({ message: 'Flashcard not found' });
     res.json({ message: 'Flashcard deleted successfully' });
   } catch (err) {
@@ -120,14 +129,14 @@ const reviewFlashcard = async (req, res) => {
     if (!['easy', 'medium', 'hard'].includes(rating))
       return res.status(400).json({ message: 'Rating must be easy, medium, or hard' });
 
-    const flashcard = await Flashcard.findById(req.params.id);
+    const flashcard = await Flashcard.findOne({ _id: req.params.id, userId: req.user.id });
     if (!flashcard) return res.status(404).json({ message: 'Flashcard not found' });
 
     const srUpdates = sm2(flashcard, rating);
     const isCorrect = rating !== 'hard';
 
-    const updated = await Flashcard.findByIdAndUpdate(
-      req.params.id,
+    const updated = await Flashcard.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user.id },
       {
         ...srUpdates,
         lastRating: rating,
@@ -148,7 +157,7 @@ const reviewFlashcard = async (req, res) => {
 // GET aggregated progress stats
 const getStats = async (req, res) => {
   try {
-    const all = await Flashcard.find({});
+    const all = await Flashcard.find({ userId: req.user.id });
     const total = all.length;
     const dueToday = all.filter((c) => new Date(c.nextReview) <= new Date()).length;
     const mistakes = all.filter((c) => c.isMistake).length;
